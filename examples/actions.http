@@ -1,0 +1,308 @@
+@base = http://127.0.0.1:20509
+
+###
+
+GET {{base}}/health
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "initial-source",
+  "base_generation": 0,
+  "rows": [
+    {
+      "id": "dock-a4",
+      "station": "east",
+      "outlet": "A",
+      "boot": 4,
+      "seq": 2,
+      "seen": 995,
+      "schema": 2,
+      "handshake": {
+        "state": "ready",
+        "rated_w": 150000,
+        "limit_w": 89000,
+        "plug": "CCS2"
+      }
+    },
+    {
+      "id": "dock-a3",
+      "station": "east",
+      "outlet": "A",
+      "boot": 3,
+      "seq": 220,
+      "seen": 990,
+      "schema": 1,
+      "socket": "CCS2",
+      "status": "busy",
+      "tenth_kw": 1000
+    },
+    {
+      "id": "dock-b",
+      "station": "east",
+      "outlet": "B",
+      "boot": 2,
+      "seq": 89,
+      "seen": 970,
+      "schema": 1,
+      "socket": "CCS2",
+      "status": "free",
+      "tenth_kw": 600
+    },
+    {
+      "id": "dock-c",
+      "station": "east",
+      "outlet": "C",
+      "boot": 1,
+      "seq": 20,
+      "seen": 998,
+      "schema": 5
+    },
+    {
+      "id": "dock-d",
+      "station": "east",
+      "outlet": "D",
+      "boot": 2,
+      "seq": 1,
+      "seen": 990,
+      "schema": 2,
+      "handshake": null
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/inspect-draft
+Content-Type: application/json
+
+{
+  "draft": "initial-source"
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "initial-source",
+  "expected_generation": 0
+}
+
+###
+
+POST {{base}}/v1/actions/rank-charging-ports
+Content-Type: application/json
+
+{
+  "query": {
+    "station": "east",
+    "at": 1000,
+    "fresh_s": 15,
+    "grace_s": 50,
+    "plug": "CCS2",
+    "vehicle_w": 95000,
+    "floor_w": 50000
+  },
+  "save_receipt": true
+}
+
+###
+
+POST {{base}}/v1/actions/exclude
+Content-Type: application/json
+
+{
+  "id": "dock-a4",
+  "expected_epoch": 0,
+  "reason": "源记录核对期间暂停使用"
+}
+
+###
+
+POST {{base}}/v1/actions/rank-charging-ports
+Content-Type: application/json
+
+{
+  "query": {
+    "station": "east",
+    "at": 1000,
+    "fresh_s": 15,
+    "grace_s": 50,
+    "plug": "CCS2",
+    "vehicle_w": 95000,
+    "floor_w": 50000
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/rank-charging-ports
+Content-Type: application/json
+
+{
+  "query": {
+    "station": "east",
+    "at": 1000,
+    "fresh_s": 15,
+    "grace_s": 50,
+    "plug": "CCS2",
+    "vehicle_w": 95000,
+    "floor_w": 50000
+  },
+  "expected_epoch": 0
+}
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "withdraw-item",
+  "base_generation": 1,
+  "rows": [
+    {
+      "id": "dock-a4",
+      "op": "withdraw"
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "withdraw-item",
+  "expected_generation": 1
+}
+
+###
+
+POST {{base}}/v1/actions/rollback
+Content-Type: application/json
+
+{
+  "expected_generation": 2,
+  "target_generation": 1
+}
+
+###
+
+POST {{base}}/v1/actions/rank-charging-ports
+Content-Type: application/json
+
+{
+  "query": {
+    "station": "east",
+    "at": 1000,
+    "fresh_s": 15,
+    "grace_s": 50,
+    "plug": "CCS2",
+    "vehicle_w": 95000,
+    "floor_w": 50000
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/restore
+Content-Type: application/json
+
+{
+  "id": "dock-a4",
+  "expected_epoch": 1,
+  "reason": "数据所有方复核确认可用"
+}
+
+###
+
+POST {{base}}/v1/actions/rank-charging-ports
+Content-Type: application/json
+
+{
+  "query": {
+    "station": "east",
+    "at": 1000,
+    "fresh_s": 15,
+    "grace_s": 50,
+    "plug": "CCS2",
+    "vehicle_w": 95000,
+    "floor_w": 50000
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/coverage
+Content-Type: application/json
+
+{
+  "generation": 3,
+  "window": 20
+}
+
+###
+
+POST {{base}}/v1/actions/stage-rows
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "base_generation": 3,
+  "rows": [
+    {
+      "id": "dock-a4",
+      "op": "withdraw"
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/trial-release
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "expected_generation": 3,
+  "review": "impact-review",
+  "expected_epoch": 2,
+  "queries": [
+    {
+      "station": "east",
+      "at": 1000,
+      "fresh_s": 15,
+      "grace_s": 50,
+      "plug": "CCS2",
+      "vehicle_w": 95000,
+      "floor_w": 50000
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/publish
+Content-Type: application/json
+
+{
+  "draft": "pending-amendment",
+  "expected_generation": 3,
+  "review": "impact-review"
+}
+
+###
+
+POST {{base}}/v1/actions/review-impact
+Content-Type: application/json
+
+{
+  "review": "impact-review"
+}

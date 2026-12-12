@@ -1,0 +1,389 @@
+[
+  {
+    "action": "stage-rows",
+    "data": {
+      "draft": "initial-source",
+      "base_generation": 0,
+      "rows": [
+        {
+          "id": "dock-a4",
+          "station": "east",
+          "outlet": "A",
+          "boot": 4,
+          "seq": 2,
+          "seen": 995,
+          "schema": 2,
+          "handshake": {
+            "state": "ready",
+            "rated_w": 150000,
+            "limit_w": 89000,
+            "plug": "CCS2"
+          }
+        },
+        {
+          "id": "dock-a3",
+          "station": "east",
+          "outlet": "A",
+          "boot": 3,
+          "seq": 220,
+          "seen": 990,
+          "schema": 1,
+          "socket": "CCS2",
+          "status": "busy",
+          "tenth_kw": 1000
+        },
+        {
+          "id": "dock-b",
+          "station": "east",
+          "outlet": "B",
+          "boot": 2,
+          "seq": 89,
+          "seen": 970,
+          "schema": 1,
+          "socket": "CCS2",
+          "status": "free",
+          "tenth_kw": 600
+        },
+        {
+          "id": "dock-c",
+          "station": "east",
+          "outlet": "C",
+          "boot": 1,
+          "seq": 20,
+          "seen": 998,
+          "schema": 5
+        },
+        {
+          "id": "dock-d",
+          "station": "east",
+          "outlet": "D",
+          "boot": 2,
+          "seq": 1,
+          "seen": 990,
+          "schema": 2,
+          "handshake": null
+        }
+      ]
+    },
+    "expect": {
+      "base_generation": 0
+    }
+  },
+  {
+    "action": "inspect-draft",
+    "data": {
+      "draft": "initial-source"
+    }
+  },
+  {
+    "action": "publish",
+    "data": {
+      "draft": "initial-source",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "item_count": 4
+    }
+  },
+  {
+    "action": "rank-charging-ports",
+    "data": {
+      "query": {
+        "station": "east",
+        "at": 1000,
+        "fresh_s": 15,
+        "grace_s": 50,
+        "plug": "CCS2",
+        "vehicle_w": 95000,
+        "floor_w": 50000
+      },
+      "save_receipt": true
+    },
+    "expect": {
+      "generation": 1,
+      "gate_epoch": 0,
+      "decision": {
+        "record": "dock-a4",
+        "outlet": "A",
+        "power_w": 89000,
+        "mode": "offer",
+        "source": "negotiated",
+        "generation": 4,
+        "sequence": 2,
+        "age_s": 5,
+        "fresh_until": 1010,
+        "confirm_until": 1045,
+        "plug": "CCS2",
+        "used": [
+          "dock-a4"
+        ],
+        "rejected": {
+          "C": "unknown_schema"
+        }
+      }
+    }
+  },
+  {
+    "action": "exclude",
+    "data": {
+      "id": "dock-a4",
+      "expected_epoch": 0,
+      "reason": "源记录核对期间暂停使用"
+    },
+    "expect": {
+      "epoch": 1,
+      "excluded": true
+    }
+  },
+  {
+    "action": "rank-charging-ports",
+    "data": {
+      "query": {
+        "station": "east",
+        "at": 1000,
+        "fresh_s": 15,
+        "grace_s": 50,
+        "plug": "CCS2",
+        "vehicle_w": 95000,
+        "floor_w": 50000
+      }
+    },
+    "expect": {
+      "generation": 1,
+      "gate_epoch": 1,
+      "decision": {
+        "record": "dock-b",
+        "outlet": "B",
+        "power_w": null,
+        "mode": "confirm_on_site",
+        "source": "legacy",
+        "generation": 2,
+        "sequence": 89,
+        "age_s": 30,
+        "fresh_until": 985,
+        "confirm_until": 1020,
+        "plug": "CCS2",
+        "used": [
+          "dock-b"
+        ],
+        "rejected": {
+          "A": "state_charging",
+          "C": "unknown_schema"
+        }
+      }
+    }
+  },
+  {
+    "action": "rank-charging-ports",
+    "data": {
+      "query": {
+        "station": "east",
+        "at": 1000,
+        "fresh_s": 15,
+        "grace_s": 50,
+        "plug": "CCS2",
+        "vehicle_w": 95000,
+        "floor_w": 50000
+      },
+      "expected_epoch": 0
+    },
+    "error": 409
+  },
+  {
+    "action": "stage-rows",
+    "data": {
+      "draft": "withdraw-item",
+      "base_generation": 1,
+      "rows": [
+        {
+          "id": "dock-a4",
+          "op": "withdraw"
+        }
+      ]
+    },
+    "expect": {
+      "base_generation": 1
+    }
+  },
+  {
+    "action": "publish",
+    "data": {
+      "draft": "withdraw-item",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2,
+      "item_count": 3
+    }
+  },
+  {
+    "action": "rollback",
+    "data": {
+      "expected_generation": 2,
+      "target_generation": 1
+    },
+    "expect": {
+      "generation": 3,
+      "source_generation": 1
+    }
+  },
+  {
+    "action": "rank-charging-ports",
+    "data": {
+      "query": {
+        "station": "east",
+        "at": 1000,
+        "fresh_s": 15,
+        "grace_s": 50,
+        "plug": "CCS2",
+        "vehicle_w": 95000,
+        "floor_w": 50000
+      }
+    },
+    "expect": {
+      "generation": 3,
+      "gate_epoch": 1,
+      "decision": {
+        "record": "dock-b",
+        "outlet": "B",
+        "power_w": null,
+        "mode": "confirm_on_site",
+        "source": "legacy",
+        "generation": 2,
+        "sequence": 89,
+        "age_s": 30,
+        "fresh_until": 985,
+        "confirm_until": 1020,
+        "plug": "CCS2",
+        "used": [
+          "dock-b"
+        ],
+        "rejected": {
+          "A": "state_charging",
+          "C": "unknown_schema"
+        }
+      }
+    }
+  },
+  {
+    "action": "restore",
+    "data": {
+      "id": "dock-a4",
+      "expected_epoch": 1,
+      "reason": "数据所有方复核确认可用"
+    },
+    "expect": {
+      "epoch": 2,
+      "excluded": false
+    }
+  },
+  {
+    "action": "rank-charging-ports",
+    "data": {
+      "query": {
+        "station": "east",
+        "at": 1000,
+        "fresh_s": 15,
+        "grace_s": 50,
+        "plug": "CCS2",
+        "vehicle_w": 95000,
+        "floor_w": 50000
+      }
+    },
+    "expect": {
+      "generation": 3,
+      "gate_epoch": 2,
+      "decision": {
+        "record": "dock-a4",
+        "outlet": "A",
+        "power_w": 89000,
+        "mode": "offer",
+        "source": "negotiated",
+        "generation": 4,
+        "sequence": 2,
+        "age_s": 5,
+        "fresh_until": 1010,
+        "confirm_until": 1045,
+        "plug": "CCS2",
+        "used": [
+          "dock-a4"
+        ],
+        "rejected": {
+          "C": "unknown_schema"
+        }
+      }
+    }
+  },
+  {
+    "action": "coverage",
+    "data": {
+      "generation": 3,
+      "window": 20
+    },
+    "expect": {
+      "current_generation": 3,
+      "current_gate_epoch": 2
+    }
+  },
+  {
+    "action": "stage-rows",
+    "data": {
+      "draft": "pending-amendment",
+      "base_generation": 3,
+      "rows": [
+        {
+          "id": "dock-a4",
+          "op": "withdraw"
+        }
+      ]
+    },
+    "expect": {
+      "base_generation": 3
+    }
+  },
+  {
+    "action": "trial-release",
+    "data": {
+      "draft": "pending-amendment",
+      "expected_generation": 3,
+      "review": "impact-review",
+      "expected_epoch": 2,
+      "queries": [
+        {
+          "station": "east",
+          "at": 1000,
+          "fresh_s": 15,
+          "grace_s": 50,
+          "plug": "CCS2",
+          "vehicle_w": 95000,
+          "floor_w": 50000
+        }
+      ]
+    },
+    "expect": {
+      "impacts": 1,
+      "permitted": false,
+      "losses": 0
+    }
+  },
+  {
+    "action": "publish",
+    "data": {
+      "draft": "pending-amendment",
+      "expected_generation": 3,
+      "review": "impact-review"
+    },
+    "error": 409
+  },
+  {
+    "action": "review-impact",
+    "data": {
+      "review": "impact-review"
+    },
+    "expect": {
+      "committed": null,
+      "permitted": false
+    }
+  }
+]

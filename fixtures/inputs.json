@@ -1,0 +1,14 @@
+{
+  "rows":[
+    {"id":"dock-a4","station":"east","outlet":"A","boot":4,"seq":2,"seen":995,"schema":2,"handshake":{"state":"ready","rated_w":150000,"limit_w":89000,"plug":"CCS2"}},
+    {"id":"dock-a3","station":"east","outlet":"A","boot":3,"seq":220,"seen":990,"schema":1,"socket":"CCS2","status":"busy","tenth_kw":1000},
+    {"id":"dock-b","station":"east","outlet":"B","boot":2,"seq":89,"seen":970,"schema":1,"socket":"CCS2","status":"free","tenth_kw":600},
+    {"id":"dock-c","station":"east","outlet":"C","boot":1,"seq":20,"seen":998,"schema":5},
+    {"id":"dock-d","station":"east","outlet":"D","boot":2,"seq":1,"seen":990,"schema":2,"handshake":null}
+  ],
+  "query":{"station":"east","at":1000,"fresh_s":15,"grace_s":50,"plug":"CCS2","vehicle_w":95000,"floor_w":50000},
+  "blocked":"dock-a4",
+  "normal":{"used":["dock-a4"],"mode":"offer","power_w":89000},
+  "degraded":{"used":["dock-b"],"mode":"confirm_on_site","power_w":null},
+  "recovered":{"used":["dock-a4"],"mode":"offer","power_w":89000}
+}
